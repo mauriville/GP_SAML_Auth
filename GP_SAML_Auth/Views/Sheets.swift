@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NavigationLogSheet: View {
     @ObservedObject var model: AppModel
+    @Environment(\ .dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,7 +14,7 @@ struct NavigationLogSheet: View {
                     model.copyText(model.navigationLog.joined(separator: "\n"))
                 }
                 Button("Done") {
-                    NSApplication.shared.keyWindow?.close()
+                    dismiss()
                 }
                 .buttonStyle(.borderedProminent)
             }
@@ -33,6 +34,7 @@ struct NavigationLogSheet: View {
 
 struct ArtifactsSheet: View {
     @ObservedObject var model: AppModel
+    @Environment(\ .dismiss) private var dismiss
 
     private var sections: [(domain: String, artifacts: [ArtifactRecord])] {
         model.artifactGroups.map { ($0.domain, $0.artifacts) }
@@ -53,7 +55,7 @@ struct ArtifactsSheet: View {
                     }
                 }
                 Button("Done") {
-                    NSApplication.shared.keyWindow?.close()
+                    dismiss()
                 }
                 .buttonStyle(.borderedProminent)
             }
