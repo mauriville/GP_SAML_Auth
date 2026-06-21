@@ -1,0 +1,23 @@
+# Xcode user data
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Build artifacts
+build/
+DerivedData/
+*.app
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods
+Pods/
+
+# SwiftPM
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+Thumbs.db
