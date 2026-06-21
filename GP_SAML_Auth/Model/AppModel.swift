@@ -157,6 +157,11 @@ final class AppModel: NSObject, ObservableObject {
         }
     }
 
+    func apply(account: SavedAccount) {
+        portal = account.portal
+        samlUsername = account.email
+    }
+
     func copyText(_ value: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()

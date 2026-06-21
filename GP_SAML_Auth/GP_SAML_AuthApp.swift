@@ -10,12 +10,13 @@ import SwiftUI
 @main
 struct GP_SAML_AuthApp: App {
     @StateObject private var model = AppModel()
+    @StateObject private var store = AccountStore()
     @State private var showNavLog = false
     @State private var showArtifacts = false
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: model, showNavLog: $showNavLog, showArtifacts: $showArtifacts)
+            ContentView(model: model, store: store, showNavLog: $showNavLog, showArtifacts: $showArtifacts)
                 .sheet(isPresented: $showNavLog) {
                     NavigationLogSheet(model: model)
                 }

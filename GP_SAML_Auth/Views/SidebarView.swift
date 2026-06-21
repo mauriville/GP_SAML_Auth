@@ -2,8 +2,15 @@ import SwiftUI
 
 struct SidebarView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var store: AccountStore
     @Binding var editableCommand: String
     @Binding var selectedCommandKind: OpenConnectCommandKind
+    @State private var showSaveAlert = false
+    @State private var saveLabel = ""
+
+    private var hasSelection: Bool {
+        store.selectedID != nil
+    }
 
     var body: some View {
         ScrollView {
@@ -34,6 +41,25 @@ struct SidebarView: View {
                                 ProgressView()
                                     .controlSize(.small)
                             }
+
+                            Spacer()
+
+                            Button("Save") {
+                                saveLabel = ""
+                                showSaveAlert = true
+                            }
+                            .disabled(model.portal.isEmpty)
+
+                            if hasSelection {
+                                Button("Delete", role: .destructive) {
+                                    if let account = store.selectedAccount {
+                                        store.remove(account)
+                                        model.portal = ""
+                                        model.samlUsername = ""
+                                    }
+                                }
+                                .tint(.red)
+                            }
                         }
 
                         if let errorMessage = model.errorMessage {
@@ -42,6 +68,16 @@ struct SidebarView: View {
                                 .font(.callout)
                         }
                     }
+                }
+                .alert("Save Account", isPresented: $showSaveAlert) {
+                    TextField("Label", text: $saveLabel)
+                    Button("Cancel", role: .cancel) {}
+                    Button("Save") {
+                        store.add(label: saveLabel, portal: model.portal, email: model.samlUsername)
+                    }
+                    .disabled(saveLabel.isEmpty)
+                } message: {
+                    Text("Enter a name for this account.")
                 }
 
                 GroupBox("Prelogin Response") {

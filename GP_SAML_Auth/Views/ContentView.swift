@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var store: AccountStore
     @Binding var showNavLog: Bool
     @Binding var showArtifacts: Bool
     @Environment(\ .openWindow) private var openWindow
@@ -20,35 +21,41 @@ struct ContentView: View {
     }
 
     var body: some View {
-        SidebarView(
-            model: model,
-            editableCommand: $editableCommand,
-            selectedCommandKind: $selectedCommandKind
-        )
-        .frame(minWidth: 520, minHeight: 720)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    openWindow(id: "saml-webview")
-                } label: {
-                    Label("SAML Login", systemImage: "globe")
+        NavigationSplitView {
+            AccountSidebar(store: store, model: model)
+        } detail: {
+            SidebarView(
+                model: model,
+                store: store,
+                editableCommand: $editableCommand,
+                selectedCommandKind: $selectedCommandKind
+            )
+            .frame(minWidth: 440, minHeight: 720)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        openWindow(id: "saml-webview")
+                    } label: {
+                        Label("SAML Login", systemImage: "globe")
+                    }
                 }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showArtifacts = true
-                } label: {
-                    Label("Artifacts", systemImage: "list.bullet.rectangle")
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showArtifacts = true
+                    } label: {
+                        Label("Artifacts", systemImage: "list.bullet.rectangle")
+                    }
                 }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showNavLog = true
-                } label: {
-                    Label("Navigation Log", systemImage: "text.alignleft")
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showNavLog = true
+                    } label: {
+                        Label("Navigation Log", systemImage: "text.alignleft")
+                    }
                 }
             }
         }
+        .frame(minWidth: 700, minHeight: 720)
         .onAppear {
             refreshEditableCommand()
         }
@@ -76,5 +83,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(model: AppModel(), showNavLog: .constant(false), showArtifacts: .constant(false))
+    ContentView(model: AppModel(), store: AccountStore(), showNavLog: .constant(false), showArtifacts: .constant(false))
 }
