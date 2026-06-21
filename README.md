@@ -167,6 +167,10 @@ The app generates these test commands for you but does not execute them.
 - No HIP spoofing
 - No TLS bypass
 
+## License
+
+This project is licensed under the GNU General Public License v3.0. See `LICENSE`.
+
 ## Reference
 
 This project is inspired by and shares its architecture with [gp-saml-gui](https://github.com/dlenski/gp-saml-gui) by Dan Lenski, the reference SAML helper for GlobalProtect on Linux. Both tools:
