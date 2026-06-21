@@ -14,6 +14,7 @@ final class AppModel: NSObject, ObservableObject {
     @Published var navigationLog: [String] = []
     @Published var artifactGroups: [ArtifactGroup] = []
     @Published var selectedArtifact: ArtifactRecord?
+    @Published var shouldOpenSAMLWindow = false
 
     let webView: WKWebView
     private let session: URLSession
@@ -122,6 +123,7 @@ final class AppModel: NSObject, ObservableObject {
         artifactGroups = []
         samlCompleted = false
         capturedServerHost = nil
+        shouldOpenSAMLWindow = false
         isLoading = true
 
         defer {
@@ -263,6 +265,7 @@ final class AppModel: NSObject, ObservableObject {
         captureArtifacts(fromURL: url, isAfterSAML: samlCompleted)
         webView.customUserAgent = "PAN GlobalProtect"
         webView.load(URLRequest(url: url))
+        shouldOpenSAMLWindow = true
     }
 
     private func captureAllCookieLike(from html: String, sourceURL: String) {

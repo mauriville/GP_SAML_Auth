@@ -1,7 +1,10 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var model = AppModel()
+    @ObservedObject var model: AppModel
+    @Binding var showNavLog: Bool
+    @Binding var showArtifacts: Bool
+    @Environment(\ .openWindow) private var openWindow
     @State private var editableCommand = ""
     @State private var selectedCommandKind = OpenConnectCommandKind.preloginCookie
 
@@ -17,16 +20,35 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
-            SidebarView(
-                model: model,
-                editableCommand: $editableCommand,
-                selectedCommandKind: $selectedCommandKind
-            )
-        } detail: {
-            DetailView(model: model)
+        SidebarView(
+            model: model,
+            editableCommand: $editableCommand,
+            selectedCommandKind: $selectedCommandKind
+        )
+        .frame(minWidth: 520, minHeight: 720)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    openWindow(id: "saml-webview")
+                } label: {
+                    Label("SAML Login", systemImage: "globe")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showArtifacts = true
+                } label: {
+                    Label("Artifacts", systemImage: "list.bullet.rectangle")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showNavLog = true
+                } label: {
+                    Label("Navigation Log", systemImage: "text.alignleft")
+                }
+            }
         }
-        .frame(minWidth: 1320, minHeight: 800)
         .onAppear {
             refreshEditableCommand()
         }
@@ -45,9 +67,14 @@ struct ContentView: View {
         .onChange(of: selectedCommandKind) { _, _ in
             refreshEditableCommand()
         }
+        .onChange(of: model.shouldOpenSAMLWindow) { _, shouldOpen in
+            if shouldOpen {
+                openWindow(id: "saml-webview")
+            }
+        }
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(model: AppModel(), showNavLog: .constant(false), showArtifacts: .constant(false))
 }

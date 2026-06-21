@@ -108,25 +108,8 @@ struct SidebarView: View {
                         }
                     }
                 }
-
-                GroupBox("Navigation Log") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ScrollView {
-                            Text(model.navigationLog.joined(separator: "\n"))
-                                .font(.system(.caption, design: .monospaced))
-                                .textSelection(.enabled)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(minHeight: 180)
-
-                        Button("Copy Log") {
-                            model.copyText(model.navigationLog.joined(separator: "\n"))
-                        }
-                    }
-                }
             }
             .padding()
         }
-        .navigationSplitViewColumnWidth(min: 400, ideal: 480)
     }
 }
