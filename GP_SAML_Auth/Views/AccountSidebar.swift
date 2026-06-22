@@ -3,13 +3,12 @@ import SwiftUI
 struct AccountSidebar: View {
     @ObservedObject var store: AccountStore
     @ObservedObject var model: AppModel
+    @Binding var selectedAccountID: UUID?
 
     var body: some View {
         VStack(spacing: 0) {
             Button {
-                store.selectedID = nil
-                model.portal = ""
-                model.samlUsername = ""
+                selectedAccountID = nil
             } label: {
                 Label("New Account", systemImage: "plus")
             }
@@ -23,15 +22,7 @@ struct AccountSidebar: View {
                     description: Text("Save a portal and email from the main form to see it here.")
                 )
             } else {
-                List(selection: Binding(
-                    get: { store.selectedID },
-                    set: { id in
-                        store.selectedID = id
-                        if let account = store.accounts.first(where: { $0.id == id }) {
-                            model.apply(account: account)
-                        }
-                    }
-                )) {
+                List(selection: $selectedAccountID) {
                     ForEach(store.accounts) { account in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.label)

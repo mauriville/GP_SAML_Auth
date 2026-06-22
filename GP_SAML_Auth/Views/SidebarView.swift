@@ -3,13 +3,14 @@ import SwiftUI
 struct SidebarView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var store: AccountStore
-    @Binding var editableCommand: String
+    let editableCommand: String
     @Binding var selectedCommandKind: OpenConnectCommandKind
+    @Binding var selectedAccountID: UUID?
     @State private var showSaveAlert = false
     @State private var saveLabel = ""
 
     private var hasSelection: Bool {
-        store.selectedID != nil
+        selectedAccountID != nil
     }
 
     var body: some View {
@@ -52,10 +53,14 @@ struct SidebarView: View {
 
                             if hasSelection {
                                 Button("Delete", role: .destructive) {
-                                    if let account = store.selectedAccount {
+                                    if let selectedAccountID,
+                                       let account = store.accounts.first(where: { $0.id == selectedAccountID }) {
                                         store.remove(account)
-                                        model.portal = ""
-                                        model.samlUsername = ""
+                                        self.selectedAccountID = nil
+                                        DispatchQueue.main.async {
+                                            model.portal = ""
+                                            model.samlUsername = ""
+                                        }
                                     }
                                 }
                                 .tint(.red)
@@ -125,7 +130,14 @@ struct SidebarView: View {
                                 .foregroundStyle(.orange)
                         }
 
-                        TextField("Generated command", text: $editableCommand, axis: .vertical)
+                        TextField(
+                            "Generated command",
+                            text: Binding(
+                                get: { editableCommand },
+                                set: { _ in }
+                            ),
+                            axis: .vertical
+                        )
                             .font(.system(.body, design: .monospaced))
                             .textFieldStyle(.roundedBorder)
 

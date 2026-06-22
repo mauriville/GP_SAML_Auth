@@ -6,12 +6,8 @@ struct ContentView: View {
     @Binding var showNavLog: Bool
     @Binding var showArtifacts: Bool
     @Environment(\ .openWindow) private var openWindow
-    @State private var editableCommand = ""
     @State private var selectedCommandKind = OpenConnectCommandKind.preloginCookie
-
-    private func refreshEditableCommand() {
-        editableCommand = model.generatedCommand(for: selectedCommandKind)
-    }
+    @State private var selectedAccountID: UUID?
 
     private var artifactSignature: String {
         model.artifactGroups
@@ -20,15 +16,21 @@ struct ContentView: View {
             .joined(separator: "||")
     }
 
+    private var editableCommand: String {
+        _ = artifactSignature
+        return model.generatedCommand(for: selectedCommandKind)
+    }
+
     var body: some View {
         NavigationSplitView {
-            AccountSidebar(store: store, model: model)
+            AccountSidebar(store: store, model: model, selectedAccountID: $selectedAccountID)
         } detail: {
             SidebarView(
                 model: model,
                 store: store,
-                editableCommand: $editableCommand,
-                selectedCommandKind: $selectedCommandKind
+                editableCommand: editableCommand,
+                selectedCommandKind: $selectedCommandKind,
+                selectedAccountID: $selectedAccountID
             )
             .frame(minWidth: 440, minHeight: 720)
             .toolbar {
@@ -56,23 +58,24 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 700, minHeight: 720)
-        .onAppear {
-            refreshEditableCommand()
+        .onChange(of: selectedAccountID) { _, id in
+            if let id,
+               let account = store.accounts.first(where: { $0.id == id }) {
+                DispatchQueue.main.async {
+                    model.apply(account: account)
+                }
+            } else {
+                DispatchQueue.main.async {
+                    model.portal = ""
+                    model.samlUsername = ""
+                }
+            }
         }
-        .onChange(of: model.selectedArtifact) { _, _ in
-            refreshEditableCommand()
-        }
-        .onChange(of: model.portal) { _, _ in
-            refreshEditableCommand()
-        }
-        .onChange(of: model.samlUsername) { _, _ in
-            refreshEditableCommand()
-        }
-        .onChange(of: artifactSignature) { _, _ in
-            refreshEditableCommand()
-        }
-        .onChange(of: selectedCommandKind) { _, _ in
-            refreshEditableCommand()
+        .onChange(of: store.accounts) { _, accounts in
+            if let selectedAccountID,
+               !accounts.contains(where: { $0.id == selectedAccountID }) {
+                self.selectedAccountID = nil
+            }
         }
         .onChange(of: model.shouldOpenSAMLWindow) { _, shouldOpen in
             if shouldOpen {
